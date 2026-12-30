@@ -1,36 +1,67 @@
-![agent-stack — 3 agents, one shared ruleset](assets/agent-stack-cover.jpg)
+<img src="assets/rei-ascii.png" alt="agent-stack — Hermes, OMP and Codex. ASCII portrait of Rei Ayanami against a red sun." width="100%">
 
 # agent-stack
 
-**Keep your working rules when you change agents.**
+**English** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-Reviewed instructions, skills and templates for **Hermes, OMP and Codex**. Share a selected behavior baseline; keep credentials, runtime settings and live sessions with their owner.
+i switch between **Hermes, OMP and Codex**. i got tired of explaining what “done” means every time i opened a new terminal.
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+this is the part of my setup i take with me: how to check a change, what to hand off, and when to split the work.
 
-[Quick start](#preview-first) · [Components](#pick-your-components) · [Design](design/README.md) · [Codex Cloud (RU)](docs/codex-cloud.md) · [Compatibility](docs/compatibility.md) · [Security](docs/security.md)
+[My setup](#my-setup) · [Quick start](#preview-first) · [Daily and Deep](#daily-and-deep) · [Economy Swarm](#economy-swarm) · [Components](#pick-your-components) · [Security](docs/security.md)
 
-Each component has explicit targets and limits in [manifest.yaml](manifest.yaml). Shared targets let you install the same skill text into different runtimes. Identical model behavior and tool availability require separate verification.
+## My setup
 
-## What travels
+This is what I use. The [installer](#preview-first) only copies the rules, skills and templates listed in the [manifest](manifest.yaml).
 
-| Shared material | Stays with the runtime and host |
-| --- | --- |
-| Verification instructions | Credentials, OAuth stores and provider keys |
-| Selected skills with explicit targets | Model/provider settings and MCP registration |
-| Blank handoff templates | Live sessions, logs, schedules and databases |
-| Reviewed working rules | Profile identity, machine settings and private knowledge |
+| Layer | What I reach for |
+| :--- | :--- |
+| Workspace | **Tern** is my terminal. I write code in [OMP](runtimes/omp/README.md), use [Codex](runtimes/codex/README.md) for repo tasks and [Hermes](runtimes/hermes/README.md) for recurring work in separate profiles. |
+| Code | [CodeGraph](https://github.com/colbymchenry/codegraph) for call paths, **LSP** for precise references and renames, `rg` for text, `ast-grep` for syntax. |
+| Context | [RTK](https://github.com/rtk-ai/rtk) shortens shell output. `jq` selects fields. OMP summarizes long reads. [ECC](shared/skills/ecc-context-budget/SKILL.md) helps me audit what's still too big. |
+| Decisions | [Jev](integrations/jev/README.md) suggests a route, a browser action or a review step over MCP. The host decides whether to act. |
+| Memory | **Personal OS** keeps project notes, task owners and handoffs across clients. [kon4-os](https://github.com/typakon4/kon4-os) is the local, public edition. Git carries the code. |
+| Design | [30 optional skills](design/README.md): one reference workflow plus 29 Taste, Emil and Impeccable adaptations. I pick a few, then check the result in a browser. |
+| Delivery | **Git**, `gh`, focused tests and [proof-gated delivery](shared/skills/proof-gated-coding-delivery/SKILL.md). [GitHub Actions](.github/workflows/validate.yml) checks the portable pack on Linux and Windows. |
 
-This repository distributes behavior material. It does not upgrade Hermes, OMP, Codex or Jev, replace their configuration, or synchronize sessions. No automatic pull, push or deployment occurs.
+<details>
+<summary>How I keep context small · CodeGraph, RTK and caching</summary>
+
+From **one repository**, not the directory containing all your projects, run `codegraph init` once if it has no index. Keep `.codegraph/` local. For this repo:
+
+```sh
+codegraph status
+codegraph node destination_root -p .
+rtk rewrite 'git status'
+```
+
+For one symbol, `node` returned **833 bytes** here. A broader `explore` query for the same name returned **10,897 bytes**, even with one file. For a call chain, use `codegraph serve --mcp` through the client and pass the absolute repo path as `projectPath`. Reuse the source it returns. If the index is stale, use `codegraph sync`.
+
+The RTK extension rewrites supported shell commands, not file reads. The rewrite above prints a command; it doesn't enable the extension. I keep full errors, request specific line ranges and start with 100 lines for ordinary reads. `promptCacheFanout` lets compatible workers reuse a shared prompt prefix. Bytes aren't billed tokens, and a cache hit isn't guaranteed.
+
+</details>
+
+<details>
+<summary>What stays local · handoffs, review tools and older experiments</summary>
+
+- **Personal OS** is a separate MCP service. Read the current revision, claim an unowned task, save the checks and next action, then close the task. This doesn't copy chats. For an offline rehearsal, use the [two-client kon4-os demo](https://github.com/typakon4/kon4-os#connect-two-clients) or the [blank handoff](shared/templates/handoff.md).
+- **Local OMP** has search, review, security, translation and image-review agents. I use TDD, systematic debugging and code review skills as needed. LoopX skills are available for project and PR workflows; they're not bundled here.
+- **Other setups** have tried `checked-work` (hash-bound verification receipts), repeated-read deduplication, `/work-usage`, Graphify, `agent-browser`, `agent-desktop` and Antigravity over ACP. These aren't prerequisites or promises about this install. [Host notes](docs/compatibility.md) · [Jev integration](integrations/jev/README.md).
+
+</details>
 
 ## Preview first
 
-Requires **Python 3.12+**. From the repository root, list baseline components without writing:
+From the repository root with **Python 3.12+**. Pick one runtime. These commands show the plan without writing files.
 
 ```sh
+python installers/install.py omp --dry-run
 python installers/install.py hermes --dry-run
-# or choose omp / codex instead of hermes
+python installers/install.py codex --dry-run
 ```
+
+<details>
+<summary>Install one skill without overwriting an existing copy</summary>
 
 Native wrappers: `./installers/install.sh codex`, or `./installers/install.ps1 codex` in PowerShell.
 
@@ -54,10 +85,50 @@ After reviewing the plan and authorizing installation, replace `--dry-run` with 
 
 More examples and rollback details: [portability](docs/portability.md).
 
+</details>
+
+## Daily and Deep
+
+| OMP preset | Default | Small tasks | Planning | Harder work |
+| :--- | :--- | :--- | :--- | :--- |
+| `Daily` | Luna 6 High | Luna 6 Low | Sol 6.2 High | Sol 6.2 High |
+| `Deep` | Astra 6.3 Medium | Luna 6 Medium | Astra 6.3 Medium | Astra 6.3 High |
+
+My default is `Deep`. Review the [example overlay](runtimes/omp/presets.example.yml) and check your signed-in catalog first. From the repo root in a POSIX shell, try a fresh session without replacing your config:
+
+```sh
+omp models openai-codex
+omp --config "$PWD/runtimes/omp/presets.example.yml" --preset Deep
+```
+
+Use `--preset Daily` for the other profile. The example leaves per-call model selection **off**. A preset assigns roles; it doesn't grant permission to dispatch a worker.
+
+## Economy Swarm
+
+<img src="assets/deep.svg" alt="Astra plans, two isolated Terra workers return separate patches, then Astra reviews and tests them together." width="100%">
+
+I stay solo for small or tightly coupled edits. For independent files I use Deep's `swarmworker` role, **Terra 6.1 Medium**, with at most two workers at once. I review each patch before combining them. No automatic application.
+
+```sh
+python installers/install.py omp --component economy-swarm --dry-run
+```
+
+The [skill](runtimes/omp/skills/economy-swarm/SKILL.md) checks the files assigned to each worker. It doesn't install my preset or grant model access. The [pilot guide](runtimes/omp/skills/economy-swarm/references/native-omp.md) covers permissions and isolation. Two workers passed a small local trial; I haven't measured savings against a solo run.
+
+## What travels
+
+| In this repo | Stays on your machine |
+| --- | --- |
+| Verification rules and selected skills | Credentials, model settings and MCP connections |
+| Blank handoff templates | Live sessions, logs, schedules and private notes |
+
+The [manifest](manifest.yaml) maps each component to its destinations. Installing a skill doesn't upgrade a runtime or sync sessions. See [compatibility](docs/compatibility.md) and [Codex Cloud](docs/codex-cloud.md) (Russian).
+
 ## Pick your components
 
 | Component | Targets | Adoption |
 | --- | --- | --- |
+| [economy-swarm](#economy-swarm) | OMP | Plan independent tasks and review isolated patches |
 | `verification` | Hermes / OMP / Codex | Reviewed instruction text; copying does not automatically load it |
 | `proof-gated-coding-delivery` | Hermes / OMP / Codex | Distinguishes implementation, runtime proof and release readiness |
 | `knowledge-combine` | Hermes / OMP / Codex | Optional knowledge curation; the user chooses its location |
@@ -117,4 +188,4 @@ Review tool requirements, provenance, licenses and access/publication boundaries
 
 The five baseline commits remain in history; obsolete Hermes-only files are absent from the current tree.
 
-<sub>Cover: user-generated illustration featuring Rei Ayanami, a third-party fictional character. Unofficial; no affiliation with Evangelion or the named runtime projects. The illustration is not runtime evidence.</sub>
+<sub>ASCII portrait adapted from the [original poster](assets/agent-stack-cover.jpg). Unofficial fan art of Rei Ayanami. No affiliation with Evangelion or the runtime projects.</sub>

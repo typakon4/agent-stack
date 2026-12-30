@@ -1,0 +1,7 @@
+{
+  "context": "Synthetic migration; base and shared interface fixed. Coordinator integrates and runs full tests.",
+  "tasks": [
+    {"name":"MigrateOne","writes":["src/one.py"],"change":"Adapt one.py to the fixed new interface.","acceptance":"Run the existing one-module unit test.","solutionSpace":"Interface and change given"},
+    {"name":"MigrateTwo","writes":["src/two.py"],"change":"Adapt two.py to the fixed new interface.","acceptance":"Run the existing two-module unit test.","solutionSpace":"Interface and change given"}
+  ]
+}

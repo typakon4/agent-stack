@@ -8,6 +8,21 @@
   },
   "components": [
     {
+      "name": "economy-swarm",
+      "type": "skill",
+      "source": "runtimes/omp/skills/economy-swarm",
+      "targets": {
+        "omp": "skills/economy-swarm"
+      },
+      "runtime": "omp",
+      "status": "optional",
+      "dependencies": [],
+      "tested_on": [
+        "omp"
+      ],
+      "compatibility": "OMP 19.8.14 Linux skill discovery and offline plan/installer checks passed. OMP 19.9.0 Linux pilot: two isolated Terra workers returned separate patches for review; combined checks passed. No solo cost comparison. The installer does not configure models or credentials."
+    },
+    {
       "name": "ecc-context-budget",
       "type": "skill",
       "source": "shared/skills/ecc-context-budget",

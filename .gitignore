@@ -1,4 +1,5 @@
 # Prevent accidental staging; tests independently reject forbidden tracked files.
+.codegraph/
 .env
 .env.*
 auth.json

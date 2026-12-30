@@ -1,36 +1,67 @@
-![agent-stack — 三个代理，共享一套基础规则](assets/agent-stack-cover.jpg)
+<img src="assets/rei-ascii.png" alt="agent-stack — Hermes、OMP 和 Codex。红日映衬下的绫波丽 ASCII 肖像。" width="100%">
 
 # agent-stack
 
-**切换代理时，保留你的工作规则。**
+[English](README.md) · [Русский](README.ru.md) · **简体中文**
 
-面向 **Hermes、OMP 和 Codex** 的已审核指令、技能与模板。共享经过选择的行为规范；凭据、运行时设置和实时会话仍由各自的所有者管理。
+我经常在 **Hermes、OMP 和 Codex** 之间切换。每次打开新终端，我都得重新解释一遍，怎样才算「做完了」。
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+所以我把常用的做法放在这里：怎么验证改动、交接时要留下什么，以及什么时候值得把任务拆开。
 
-[快速开始](#先预览再安装) · [组件](#选择组件) · [设计](design/README.md) · [Codex Cloud（俄语）](docs/codex-cloud.md) · [兼容性](docs/compatibility.md) · [安全](docs/security.md)
+[我的工具栈](#我的工具栈) · [快速开始](#先预览再安装) · [Daily 与 Deep](#daily-与-deep) · [Economy Swarm](#economy-swarm) · [组件](#选择组件) · [安全](docs/security.md)
 
-每个组件的目标运行时和限制都在 [manifest.yaml](manifest.yaml) 中明确列出。共享 targets 表示可以将同一份技能文本安装到不同运行时。模型行为是否一致、所需工具是否可用，需要另行验证。
+## 我的工具栈
 
-## 哪些内容可以迁移
+下面是我平时使用的工具。[安装器](#先预览再安装)只复制[清单](manifest.yaml)中的规则、技能和模板。
 
-| 共享材料 | 保留在运行时和宿主中 |
-| --- | --- |
-| 结果验证指令 | 凭据、OAuth 数据和服务商密钥 |
-| 明确指定 targets 的技能 | 模型及服务商设置、MCP 注册信息 |
-| 空白工作交接模板 | 实时会话、日志、计划任务和数据库 |
-| 已审核的工作规则 | 配置档案、机器设置和私人知识 |
+| 场景 | 我用的工具 |
+| :--- | :--- |
+| 日常工作 | **Tern** 是我的终端。我用 [OMP](runtimes/omp/README.md) 写代码，用 [Codex](runtimes/codex/README.md) 处理仓库任务，用 [Hermes](runtimes/hermes/README.md) 的独立配置处理周期性工作。 |
+| 代码导航 | [CodeGraph](https://github.com/colbymchenry/codegraph) 查调用链，**LSP** 查引用和重命名，`rg` 搜文本，`ast-grep` 搜语法结构。 |
+| 控制上下文 | [RTK](https://github.com/rtk-ai/rtk) 精简命令输出，`jq` 筛选字段，OMP 折叠长文件。我用 [ECC](shared/skills/ecc-context-budget/SKILL.md) 找出占用上下文的内容。 |
+| 决策辅助 | [Jev](integrations/jev/README.md) 通过 MCP 建议路由、浏览器操作或检查步骤。是否执行由客户端决定。 |
+| 共享记忆 | **Personal OS** 保存项目笔记、任务负责人和交接记录。[kon4-os](https://github.com/typakon4/kon4-os) 是开源本地版。代码通过 Git 传递。 |
+| 设计 | [30 个可选技能](design/README.md)：一套参考图工作流，加上 29 个从 Taste、Emil 和 Impeccable 改编的技能。按需选择，再用浏览器验收。 |
+| 交付 | **Git**、`gh`、针对性测试和[交付验证](shared/skills/proof-gated-coding-delivery/SKILL.md)。[GitHub Actions](.github/workflows/validate.yml) 在 Linux 和 Windows 上检查可移植组件。 |
 
-本仓库分发行为规范材料，不会升级 Hermes、OMP、Codex 或 Jev，不会替换其配置或同步会话，也不会自动执行 pull、push 或部署。
+<details>
+<summary>如何控制上下文 · CodeGraph、RTK 和缓存</summary>
+
+进入**单个仓库**，不要在所有项目的父目录中建立索引。若尚无索引，执行一次 `codegraph init`，将 `.codegraph/` 保留在本地。以本仓库为例：
+
+```sh
+codegraph status
+codegraph node destination_root -p .
+rtk rewrite 'git status'
+```
+
+查询同一个函数时，`node` 返回 **833 字节**，而 `explore` 即使只查一个文件也返回了 **10,897 字节**。要查调用链，可在客户端配置 `codegraph serve --mcp`，把仓库的绝对路径传给 `projectPath`。直接复用返回的源码。索引过期时运行 `codegraph sync`。
+
+RTK 扩展只改写支持的 shell 命令，不处理文件读取。上面的命令只显示改写结果，不启用扩展。我保留完整报错，按行读取代码，默认先读 100 行。`promptCacheFanout` 让支持的模型复用提示词前缀，不保证命中缓存。字节数也不等于计费 token 数。
+
+</details>
+
+<details>
+<summary>本机工具 · 任务交接、审查和其他实验</summary>
+
+- **Personal OS** 是单独的 MCP 服务。我先读取最新版本，认领无人负责的任务，记录验证结果和下一步，再关闭任务。聊天记录不会同步。也可以使用 [kon4-os 双客户端示例](https://github.com/typakon4/kon4-os#connect-two-clients)或[空白交接模板](shared/templates/handoff.md)。
+- **本机 OMP** 有代码搜索、审查、安全检查、翻译和图片审查代理。我按需使用 TDD、系统化调试和代码审查技能。LoopX 技能用于项目和 PR 管理，不随本仓库分发。
+- **其他环境** 还试过 `checked-work`（带文件哈希的验证凭据）、重复读取去重、`/work-usage`、Graphify、`agent-browser`、`agent-desktop` 和通过 ACP 调用 Antigravity。这些不是必需依赖，也不由本仓库安装。参见[兼容性](docs/compatibility.md)和 [Jev 集成](integrations/jev/README.md)。
+
+</details>
 
 ## 先预览再安装
 
-需要 **Python 3.12+**。在仓库根目录运行以下命令，只列出基础组件，不写入文件：
+需要 **Python 3.12+**。在仓库根目录选择对应的命令，只预览安装计划，不写入文件。
 
 ```sh
+python installers/install.py omp --dry-run
 python installers/install.py hermes --dry-run
-# 也可以将 hermes 替换为 omp 或 codex
+python installers/install.py codex --dry-run
 ```
+
+<details>
+<summary>安装单个技能，保留已有副本</summary>
 
 平台原生入口：`./installers/install.sh codex`，或在 PowerShell 中运行 `./installers/install.ps1 codex`。
 
@@ -54,10 +85,50 @@ python installers/install.py hermes --dry-run
 
 更多示例和恢复说明：[可移植性](docs/portability.md)。
 
+</details>
+
+## Daily 与 Deep
+
+| OMP 预设 | 默认模型 | 小任务 | 规划 | 复杂任务 |
+| :--- | :--- | :--- | :--- | :--- |
+| `Daily` | Luna 6 High | Luna 6 Low | Sol 6.2 High | Sol 6.2 High |
+| `Deep` | Astra 6.3 Medium | Luna 6 Medium | Astra 6.3 Medium | Astra 6.3 High |
+
+我默认使用 `Deep`。先阅读[配置示例](runtimes/omp/presets.example.yml)，确认当前账号可用的模型。在仓库根目录用 POSIX shell 启动新会话，无需覆盖自己的配置：
+
+```sh
+omp models openai-codex
+omp --config "$PWD/runtimes/omp/presets.example.yml" --preset Deep
+```
+
+另一个预设用 `--preset Daily`。示例默认**关闭**按调用选择模型的功能。预设分配角色，调用权限需另行配置。
+
+## Economy Swarm
+
+<img src="assets/deep.svg" alt="Astra 制订计划，两个隔离的 Terra 代理各自返回一个补丁，再由 Astra 合并验证。" width="100%">
+
+小改动和紧密耦合的任务交给一个代理。对于相互独立的文件，Deep 的 `swarmworker` 角色使用 **Terra 6.1 Medium**，最多同时运行两个。补丁不会自动应用，我先逐个审查，再一起验证。
+
+```sh
+python installers/install.py omp --component economy-swarm --dry-run
+```
+
+[这个技能](runtimes/omp/skills/economy-swarm/SKILL.md)会检查文件分工是否重叠，不会安装我的预设，也不会授予模型访问权限。[试用指南](runtimes/omp/skills/economy-swarm/references/native-omp.md)介绍了权限和隔离设置。两个代理已通过一次小规模本地测试，尚未与单代理运行比较实际开销。
+
+## 哪些内容可以迁移
+
+| 仓库中的内容 | 留在本机的内容 |
+| --- | --- |
+| 验证规则和选定的技能 | 凭据、模型设置和 MCP 连接 |
+| 空白交接模板 | 会话、日志、计划任务和私人笔记 |
+
+[清单](manifest.yaml)列出了每个组件的安装位置。安装技能不会升级运行时或同步会话。另见[兼容性](docs/compatibility.md)和 [Codex Cloud 俄语指南](docs/codex-cloud.md)。
+
 ## 选择组件
 
-| 组件 | Targets | 使用方式 |
+| 组件 | 适用代理 | 用途 |
 | --- | --- | --- |
+| [economy-swarm](#economy-swarm) | OMP | 拆分独立任务，审查各自的补丁 |
 | `verification` | Hermes / OMP / Codex | 已审核的验证指令；复制文件不会自动加载指令 |
 | `proof-gated-coding-delivery` | Hermes / OMP / Codex | 区分实现完成、运行时验证和发布就绪 |
 | `knowledge-combine` | Hermes / OMP / Codex | 可选的知识整理流程；由用户选择存储位置 |
@@ -117,4 +188,4 @@ GitHub Actions 在 Linux 和 Windows 上使用 Python 3.12、3.14 执行检查�
 
 五个基础提交保留在历史中；当前文件树已移除过时的 Hermes-only 文件。
 
-<sub>封面由用户生成，描绘第三方虚构角色绫波丽。这是非官方插画，与《新世纪福音战士》或所列运行时项目无关联。插画不构成运行时验证证据。</sub>
+<sub>ASCII 肖像改编自[原版海报](assets/agent-stack-cover.jpg)。绫波丽同人作品。本项目与《新世纪福音战士》及各运行时的开发者无关联。</sub>

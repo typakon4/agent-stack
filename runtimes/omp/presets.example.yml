@@ -1,0 +1,48 @@
+# OMP 19.9.0 · example overlay, not installed by the manifest.
+# Review the entire file. A preset with the same name replaces that preset for this run.
+# Adapt selectors to the authenticated catalog; this file supplies no credentials.
+modelPresets:
+  Daily:
+    modelRoles:
+      default: openai-codex/gpt-6-luna:high
+      smol: openai-codex/gpt-6-luna:low
+      plan: openai-codex/gpt-6.2-sol:high
+      slow: openai-codex/gpt-6.2-sol:high
+    defaultThinkingLevel: high
+  Deep:
+    modelRoles:
+      default: openai-codex/gpt-6.3-astra:medium
+      smol: openai-codex/gpt-6-luna:medium
+      plan: openai-codex/gpt-6.3-astra:medium
+      slow: openai-codex/gpt-6.3-astra:high
+      swarmworker: openai-codex/gpt-6.1-terra:medium
+    defaultThinkingLevel: medium
+read:
+  defaultLimit: 100
+  summarize:
+    enabled: true
+    prose: true
+    minTotalLines: 60
+    unfoldUntil: 25
+    unfoldLimit: 60
+prewalk:
+  enabled: false
+  auto: "off"
+task:
+  # Deliberately off here. Only the operator can opt in to per-call routing.
+  # This is NOT a switch for all subagents; ordinary Task calls still exist.
+  perCallModel: "off"
+  perCallModelAllow:
+    - openai-codex/gpt-6.1-terra
+  maxConcurrency: 2
+  maxRecursionDepth: 1
+  batch: true
+  steps: false
+  speculativeLaunch: false
+  promptCacheFanout: true
+  completionProbe: false
+  isolation:
+    enabled: true
+    apply: false
+worktree:
+  clone: false
