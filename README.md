@@ -1,14 +1,28 @@
-<img src="assets/rei-ascii.png" alt="agent-stack — Hermes, OMP and Codex. ASCII portrait of Rei Ayanami against a red sun." width="100%">
+<img src="assets/rei-ascii.png" alt="agent-stack — ASCII portrait of Rei Ayanami against a red sun." width="100%">
 
 # agent-stack
 
 **English** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-i switch between **Hermes, OMP and Codex**. i got tired of explaining what “done” means every time i opened a new terminal.
+i switch between **Hermes, OMP, Codex and Antigravity**. i got tired of explaining what “done” means every time i opened a new terminal.
 
 this is the part of my setup i take with me: how to check a change, what to hand off, and when to split the work.
 
 [My setup](#my-setup) · [Quick start](#preview-first) · [Daily and Deep](#daily-and-deep) · [Economy Swarm](#economy-swarm) · [Components](#pick-your-components) · [Security](docs/security.md)
+
+**1.1.0** · [Release notes](CHANGELOG.md) · [Client matrix](docs/compatibility.md) · [MIT for original code and text](docs/security.md#licensing)
+
+## Try a Linux profile
+
+Build a disposable profile with 12 skills. Add `--design` to both commands for 42. No account, model request, package install or change to your working profile. Use Python 3.12+ from the repository root.
+
+```sh
+store=$(mktemp -d)
+python3 -B installers/parity.py sync agy-local --store "$store"
+python3 -B installers/parity.py diff agy-local --store "$store"
+```
+
+Look for `"drift": []`. Replace `agy-local` with `omp-local`, `omp-cloud` or `agy-cloud` on the target machine. [Install into an existing profile and roll back](docs/compatibility.md#existing-profiles). For just one skill, [preview first](#preview-first).
 
 ## My setup
 
@@ -111,9 +125,11 @@ I stay solo for small or tightly coupled edits. For independent files I use Deep
 
 ```sh
 python installers/install.py omp --component economy-swarm --dry-run
+python runtimes/omp/skills/economy-swarm/plan.py parity/wave.json \
+  --worker-model openai-codex/gpt-6.1-terra:medium --max-workers 2
 ```
 
-The [skill](runtimes/omp/skills/economy-swarm/SKILL.md) checks the files assigned to each worker. It doesn't install my preset or grant model access. The [pilot guide](runtimes/omp/skills/economy-swarm/references/native-omp.md) covers permissions and isolation. Two workers passed a small local trial; I haven't measured savings against a solo run.
+The compiler checks declared file scopes and prints a plan. It does not start workers or grant access. [Run the two-file trial](runtimes/omp/skills/economy-swarm/references/native-omp.md#two-file-trial) from a clean Git root. Two local workers passed the combined check; I haven't measured savings against a solo run. Antigravity uses a [separate workflow](parity/skills/bounded-swarm/SKILL.md), not OMP Task.
 
 ## What travels
 

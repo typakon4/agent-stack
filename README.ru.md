@@ -4,11 +4,25 @@
 
 [English](README.md) · **Русский** · [简体中文](README.zh-CN.md)
 
-я переключаюсь между **Hermes, OMP и Codex**. надоело в каждом новом терминале объяснять, что для меня значит «готово».
+я переключаюсь между **Hermes, OMP, Codex и Antigravity**. надоело в каждом новом терминале объяснять, что для меня значит «готово».
 
 здесь то, что я беру с собой: как проверить правку, что передать следующему агенту и когда разделить работу.
 
 [Мой стек](#мой-стек) · [Быстрый старт](#сначала-предпросмотр) · [Daily и Deep](#daily-и-deep) · [Economy Swarm](#economy-swarm) · [Компоненты](#выбери-компоненты) · [Безопасность](docs/security.md)
+
+**1.1.0** · [Что изменилось](CHANGELOG.md) · [Совместимость](docs/compatibility.md) · [MIT для авторского кода и текстов](docs/security.md#licensing)
+
+## Попробовать профиль на Linux
+
+Собери временный профиль с 12 навыками. Для 42 добавь `--design` к обеим командам. Не нужны аккаунт, вызов модели или установка пакетов. Рабочий профиль не изменится. Запускай из корня репозитория с Python 3.12+.
+
+```sh
+store=$(mktemp -d)
+python3 -B installers/parity.py sync agy-local --store "$store"
+python3 -B installers/parity.py diff agy-local --store "$store"
+```
+
+Ожидаемый результат — `"drift": []`. На нужной машине вместо `agy-local` можно указать `omp-local`, `omp-cloud` или `agy-cloud`. [Установка в рабочий профиль и откат](docs/compatibility.md#existing-profiles). Для одного навыка начни с [предпросмотра](#сначала-предпросмотр).
 
 ## Мой стек
 
@@ -111,9 +125,11 @@ omp --config "$PWD/runtimes/omp/presets.example.yml" --preset Deep
 
 ```sh
 python installers/install.py omp --component economy-swarm --dry-run
+python runtimes/omp/skills/economy-swarm/plan.py parity/wave.json \
+  --worker-model openai-codex/gpt-6.1-terra:medium --max-workers 2
 ```
 
-[Навык](runtimes/omp/skills/economy-swarm/SKILL.md) проверяет, не пересекаются ли списки файлов. Мой пресет он не устанавливает и доступ к моделям не выдаёт. Разрешения и изоляция описаны в [инструкции по запуску](runtimes/omp/skills/economy-swarm/references/native-omp.md). Два агента прошли небольшой локальный тест. Экономию по сравнению с одиночным запуском я пока не измерял.
+Компилятор проверяет, не пересекаются ли списки файлов, и печатает план. Он не запускает исполнителей и не выдаёт им права. [Тест на двух файлах](runtimes/omp/skills/economy-swarm/references/native-omp.md#two-file-trial) запускается из корня чистого Git-репозитория. Два локальных агента прошли общую проверку. Экономию относительно одиночного запуска я не измерял. У Antigravity [свой сценарий](parity/skills/bounded-swarm/SKILL.md), а не OMP Task.
 
 ## Что переносится
 

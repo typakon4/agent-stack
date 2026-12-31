@@ -1,4 +1,5 @@
-# OMP 19.9.0 · example overlay, not installed by the manifest.
+# OMP 19.9.1 · optional overlay; never installed into your profile.
+# Check every role with `omp models openai-codex` before starting a session.
 # Review the entire file. A preset with the same name replaces that preset for this run.
 # Adapt selectors to the authenticated catalog; this file supplies no credentials.
 modelPresets:

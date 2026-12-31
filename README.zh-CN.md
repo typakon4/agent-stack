@@ -4,11 +4,25 @@
 
 [English](README.md) · [Русский](README.ru.md) · **简体中文**
 
-我经常在 **Hermes、OMP 和 Codex** 之间切换。每次打开新终端，我都得重新解释一遍，怎样才算「做完了」。
+我经常在 **Hermes、OMP、Codex 和 Antigravity** 之间切换。每次打开新终端，我都得重新解释一遍，怎样才算「做完了」。
 
 所以我把常用的做法放在这里：怎么验证改动、交接时要留下什么，以及什么时候值得把任务拆开。
 
 [我的工具栈](#我的工具栈) · [快速开始](#先预览再安装) · [Daily 与 Deep](#daily-与-deep) · [Economy Swarm](#economy-swarm) · [组件](#选择组件) · [安全](docs/security.md)
+
+**1.1.0** · [更新日志](CHANGELOG.md) · [兼容性矩阵](docs/compatibility.md) · [原创代码和文本采用 MIT 许可](docs/security.md#licensing)
+
+## 在 Linux 上试用配置
+
+先在临时目录里生成包含 12 个技能的配置。要使用全部 42 个技能，请在两条命令后都加上 `--design`。无需账号，不调用模型、不安装软件包，也不修改现有配置。请在仓库根目录使用 Python 3.12+。
+
+```sh
+store=$(mktemp -d)
+python3 -B installers/parity.py sync agy-local --store "$store"
+python3 -B installers/parity.py diff agy-local --store "$store"
+```
+
+预期结果为 `"drift": []`。在目标机器上，也可以把 `agy-local` 换成 `omp-local`、`omp-cloud` 或 `agy-cloud`。[安装到现有配置及回滚](docs/compatibility.md#existing-profiles)。只装一个技能时，请先[预览](#先预览再安装)。
 
 ## 我的工具栈
 
@@ -111,9 +125,11 @@ omp --config "$PWD/runtimes/omp/presets.example.yml" --preset Deep
 
 ```sh
 python installers/install.py omp --component economy-swarm --dry-run
+python runtimes/omp/skills/economy-swarm/plan.py parity/wave.json \
+  --worker-model openai-codex/gpt-6.1-terra:medium --max-workers 2
 ```
 
-[这个技能](runtimes/omp/skills/economy-swarm/SKILL.md)会检查文件分工是否重叠，不会安装我的预设，也不会授予模型访问权限。[试用指南](runtimes/omp/skills/economy-swarm/references/native-omp.md)介绍了权限和隔离设置。两个代理已通过一次小规模本地测试，尚未与单代理运行比较实际开销。
+编译器只检查文件分工是否重叠并输出计划，不会启动代理或授予权限。请在干净的 Git 仓库根目录运行[双文件试验](runtimes/omp/skills/economy-swarm/references/native-omp.md#two-file-trial)。两个本地代理的补丁已通过联合验证，尚未与单代理运行比较成本。Antigravity 使用[独立工作流](parity/skills/bounded-swarm/SKILL.md)，不调用 OMP Task。
 
 ## 哪些内容可以迁移
 

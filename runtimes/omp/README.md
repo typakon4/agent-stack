@@ -43,7 +43,7 @@ The `smol` role is for mechanical work. `scout`, `local-search`, `reviewer`, `se
 
 ### What the pilot proved
 
-With OMP 19.9.0 on Linux, one Astra 6.3 Medium coordinator sent two independent Python tasks to Terra 6.1 Medium. Both workers returned separate patches. The parent checkout stayed clean, and the combined candidate passed boundary, whitespace and integration checks. This demonstrated a route and a review process, not a cost advantage.
+On Linux with OMP 19.9.1, one Astra 6.3 Medium coordinator dispatched the [two-file trial](../../parity/wave.json) to two Terra 6.1 Medium workers. They returned separate patches, the parent stayed clean and the [combined check](../../parity/accept.py) passed after review. This is not a solo comparison or a guarantee of remote provider access. See the [reproduction steps](skills/economy-swarm/references/native-omp.md#two-file-trial).
 
 - `isolated: true` is required on **each** task. `apply: false` retains the patches for review. Use a clean, secret-free fixture; checkout isolation is not a security sandbox.
 - The example starts ordinary reads at 100 lines and enables structural summaries for code and prose. Ask for exact ranges when evidence is missing.

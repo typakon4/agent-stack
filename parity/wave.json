@@ -1,0 +1,7 @@
+{
+  "context": "Synthetic parity trial only. Start from the agreed clean throwaway Git HEAD containing just this plan. No external tools, dependencies, network, grants or personal data. Coordinator verifies both returned patches and runs the combined oracle.",
+  "tasks": [
+    {"name":"Normalize","writes":["normalize.py"],"change":"Implement normalize(s) collapsing whitespace to single spaces and stripping boundaries, preserving case. Python stdlib only.","acceptance":"Check empty, tabs, line breaks and mixed case locally without writing any other file.","solutionSpace":"Pure whitespace normalization"},
+    {"name":"Unique","writes":["unique.py"],"change":"Implement unique(items) returning a new list of distinct strings in first-occurrence order, case sensitive. Python stdlib only.","acceptance":"Check empty, duplicates, case distinctions and nonmutation without writing any other file.","solutionSpace":"Stable string deduplication"}
+  ]
+}

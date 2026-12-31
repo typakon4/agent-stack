@@ -1,6 +1,23 @@
 {
   "name": "agent-stack",
   "version": 1,
+  "parity": {
+    "release": "1.1.0",
+    "clients": {
+      "omp-local": "19.9.1",
+      "omp-cloud": "19.8.14",
+      "agy-local": "1.6.7",
+      "agy-cloud": "1.6.7"
+    },
+    "tools": {
+      "python3": "3.14.10", "git": "2.98.0", "node": "26.15.0", "rg": "16.0.0",
+      "jq": "1.8.2", "codegraph": "1.6.0", "rtk": "0.48.0", "uv": "0.14.0", "gh": "2.108.0"
+    },
+    "mcp": ["personal-os", "codegraph", "jev"],
+    "core": ["verification", "handoff-template", "proof-gated-coding-delivery", "ecc-workflow-eval", "ecc-context-budget", "knowledge-combine"],
+    "skills": ["code-review", "codebase-design", "security-review", "systematic-debugging", "tdd", "personal-os-workflow", "stack-delivery"],
+    "swarm": {"omp": "economy-swarm", "agy": "bounded-swarm"}
+  },
   "jev": {
     "repository": "https://github.com/typakon4/jev-layer",
     "commit": "08473a5496864e8c97ee6f8f58980131ae16aed2",

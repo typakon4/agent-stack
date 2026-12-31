@@ -65,6 +65,18 @@ class EconomySwarm(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.build(plan, self.model, 2)
 
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux launcher')
+    def test_launcher_refuses_parent_or_dirty_checkout_before_omp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / 'trial'
+            subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+            (repo / 'unreviewed').write_text('local-only')
+            for path, error in ((tmp, 'checkout root'), (repo, 'clean checkout')):
+                result = subprocess.run([sys.executable, '-B', ROOT / 'installers/swarm.py',
+                                         '--repo', str(path)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(error, result.stderr)
+
     def test_cli_and_install(self):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)

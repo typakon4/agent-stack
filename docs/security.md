@@ -9,3 +9,18 @@ Destination checks reject symlinks/junctions before resolving the path, then com
 Keep credentials, model/provider settings, MCP registration, profile identity, sessions, and replay on the specific host. VPS and PC profiles are distinct; do not duplicate a production Telegram poller/token. OMP and Codex retain their own rules and MCP configs. Jev is pinned as external metadata only; a working OMP Jev MCP must not be replaced or duplicated. If a tool can publish, push, buy, send, delete, or deploy, require explicit target/action approval; the presence of credentials is not consent.
 
 Treat source collections as private by default. Curate sanitized excerpts only after deciding whether a configured external synthesis service may receive them. Handoffs must contain reviewed facts and verification, not raw conversations or active session state. If a dry-run shows an unexpected destination or file, stop rather than applying.
+
+## Licensing
+
+The [MIT license](../LICENSE) covers original agent-stack code and text. Retain the copyright and permission notice when redistributing them. It does **not** grant rights to the artwork in `assets/`, characters, trademarks or third-party contributions. The Rei illustrations are unofficial fan art; no permission to reuse them is offered here.
+
+The [manifest](../manifest.yaml) records the source commit and license of each vendored adaptation. Keep each skill’s license alongside the files you redistribute:
+
+| Source | Components | Terms |
+| --- | ---: | --- |
+| [ECC](https://github.com/affaan-m/ECC) | 2 | MIT, Affaan Mustafa |
+| [Taste](https://github.com/Leonxlnx/taste-skill) | 13 | MIT, Leonxlnx |
+| [Emil Kowalski’s skills](https://github.com/emilkowalski/skills) | 15 | MIT, Emil Kowalski |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 1 | [Apache-2.0](../shared/skills/impeccable-design/LICENSE), including [notices and MIT terms for platform references](../shared/skills/impeccable-design/NOTICE.md) |
+
+References to optional clients, CLIs and MCP servers do not bundle those programs or change their licenses.
