@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — Native delivery rules
+
+- Enable Decision Guard with `profile.py preview` and `apply` using `--delivery` on OMP or Antigravity. Rollback includes the managed rule. Existing personal rules are preserved.
+- Resume interrupted work from verified state, change course after a failure and stop when the requested outcome is proved. No new daemon or permission grants.
+- Hermes startup fragment and profile-checked Economy Swarm proposals. See [activation and live checks](docs/compatibility.md#native-delivery).
+
 ## 1.1.0 — Linux profiles and reversible installs
 
 Try a complete OMP or Antigravity profile without touching your existing configuration. The [quick start](README.md#try-a-linux-profile) needs Python 3.12+ on Linux. No model account is required to build or compare profiles.

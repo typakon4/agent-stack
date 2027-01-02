@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import uuid
 
+from decision_guard import SKILL, render
 from install import REPO, check_parts, check_source, destination_root, plan, relative_path
 
 MANIFEST = json.loads((REPO / 'manifest.yaml').read_text(encoding='utf-8'))
@@ -65,6 +66,8 @@ def payload(args):
         if not separator or not header.startswith('---\n') or f'name: {name}' not in header.splitlines():
             raise ValueError(f'skill name mismatch: {name}')
         add(source, base / 'skills' / name)
+    files[base / 'agent-stack/decision-guard.md'] = render(
+        runtime, files[base / 'skills' / SKILL / 'SKILL.md'])
     servers = {}
     for name in args.mcp:
         # Host-owned wrappers bind a specific identity. No credentials or host paths in releases.

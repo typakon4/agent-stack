@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "runtimes/omp/skills/economy-swarm"
@@ -45,6 +46,27 @@ class EconomySwarm(unittest.TestCase):
                 plan["tasks"][0]["writes"] = writes
                 with self.assertRaises(ValueError):
                     build(plan, self.model, 2)
+
+    def test_hermes_proposals_require_exact_profile_policy(self):
+        with unittest.mock.patch.object(sys, 'path', [str(ROOT / 'installers'), *sys.path]):
+            from hermes_swarm import compile_wave
+        policy = dict(provider='example', model='worker', reasoning_effort='medium',
+                      max_spawn_depth=1, max_concurrent_children=2, max_iterations=5,
+                      fallback_providers=[], inherit_mcp_toolsets=False, subagent_auto_approve=False)
+        payload = compile_wave(self.plan, self.model, 2, policy)
+        for task, source in zip(payload['tasks'], self.plan['tasks'], strict=True):
+            self.assertEqual(set(task), {'goal', 'context'})
+            self.assertIn(source['writes'][0], task['goal'])
+            self.assertIn(source['acceptance'], task['goal'])
+        for key, value in dict(provider='auto', model='other', reasoning_effort='low',
+                               max_spawn_depth=True, max_concurrent_children=1, max_iterations=0,
+                               fallback_providers=['other'], inherit_mcp_toolsets=True,
+                               subagent_auto_approve=True).items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                compile_wave(self.plan, self.model, 2, {**policy, key: value})
+        self.plan['tasks'][1]['writes'] = self.plan['tasks'][0]['writes']
+        with self.assertRaises(ValueError):
+            compile_wave(self.plan, self.model, 2, policy)
 
     def test_limit_no_implicit_model(self):
         for model in ("auto", "@smol", "example/*:medium", "example/worker", "example/worker:high,other"):

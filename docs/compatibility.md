@@ -51,6 +51,14 @@ Expect `change: []`. `preserve` includes unmanaged directories, shared skills an
 
 To undo the latest transaction, stop the client and run `profile rollback --id "$id"` with the saved ID. Roll back in reverse order. Interrupted changes report a recovery ID on preview. The private `.agent-stack-history` journal backs up managed directories, not your personal configuration. Do not remove it or edit managed files during a transaction. The installer refuses to overwrite an edited rollback target. It does not prune previously installed optional skills when you omit `--design`.
 
+### Native delivery
+
+Use the existing profile workflow above with `--delivery` on both preview and apply. This adds `rules/agent-stack-delivery.md` for new OMP or Antigravity sessions. A managed rule stays managed on subsequent updates. An existing unowned rule is preserved, not silently activated or replaced. Review the rendered content with `python3 -B installers/decision_guard.py omp --startup` (or `agy`). Roll back using the saved transaction ID.
+
+For [Hermes](../runtimes/hermes/README.md), dry-run and install the delivery skill into the selected profile, then review `python3 -B installers/decision_guard.py hermes --startup` and merge that fragment once into the profile's `SOUL.md`. Back up the original first. Do not copy a profile, restart a live gateway or change routing.
+
+Opt-in check: `python3 -B tests/live_delivery.py omp resume --installed` (also `agy`, `hermes`; cases `recover`, `resume`, `stop`). Each call uses normal inference and a fresh disposable workspace, not a sandbox. The installed check supplies no startup instructions. Resume tests an interrupted checkpoint, not process supervision. A condensed command summary is not a failure trace. Agentation and Agent Device remain optional; browser viewport tests do not certify a physical device.
+
 ### Optional integrations
 
 `profile.py` never replaces your MCP config, provider, credentials, extensions, presets or sessions. For **disposable** `parity.py` releases only, repeat `--mcp NAME` to generate stdio entries. `codegraph` uses `codegraph serve --mcp`. `personal-os` and `jev` require your own executable named `agent-stack-CLIENT-NAME` on trusted PATH. No wrappers or tokens are supplied. Check `doctor` with the same flags for unresolved commands. With no flags the generated MCP map is empty. The bundled `agent-stack/mise.toml` is an optional tool recipe, not an automatic download or a requirement to downgrade tools.

@@ -2,7 +2,7 @@
   "name": "agent-stack",
   "version": 1,
   "parity": {
-    "release": "1.1.0",
+    "release": "1.2.0",
     "clients": {
       "omp-local": "19.9.1",
       "omp-cloud": "19.8.14",
@@ -109,7 +109,7 @@
       "status": "reviewed",
       "dependencies": [],
       "tested_on": [],
-      "compatibility": "Host owns execution and deployment; skill is not permission to publish."
+      "compatibility": "Decision Guard uses native startup rules. Discovery alone does not activate the guard or grant deployment authority."
     },
     {
       "name": "knowledge-combine",

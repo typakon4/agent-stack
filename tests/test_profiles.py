@@ -26,6 +26,19 @@ class Profiles(unittest.TestCase):
         if not status:
             return json.loads(run.stdout)
 
+    def test_delivery_is_opt_in_and_reversible(self):
+        target = self.profile / 'rules/agent-stack-delivery.md'
+        initial = self.cli('preview')
+        self.cli('apply', '--delivery', '--expect', initial['pin'], status=2)
+        plan = self.cli('preview', '--delivery')
+        tx = self.cli('apply', '--delivery', '--expect', plan['pin'])
+        self.assertIn('alwaysApply: true', target.read_text())
+        self.assertIn(target.name, self.cli('preview')['matched'])
+        self.cli('rollback', '--id', tx['id'])
+        self.assertFalse(target.exists())
+        target.write_text('operator override')
+        self.assertIn(target.name, self.cli('preview', '--delivery')['preserve'])
+
     def test_personal_overrides_and_rollback(self):
         for path in ('config.yml', 'mcp.json', 'extensions/rtk.ts', 'skills/tdd/SKILL.md'):
             dest = self.profile / path

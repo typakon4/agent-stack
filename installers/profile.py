@@ -8,11 +8,17 @@ from pathlib import Path
 import re
 import uuid
 
+from decision_guard import startup
 from install import check_parts, relative_path
 from parity import SPEC, adapter, digest, encoded, hashes, inspect, payload
 
 
+RULE = 'agent-stack-delivery.md'
+
+
 def location(profile, name):
+    if name == RULE:
+        return profile / 'rules' / RULE
     if name == 'agent-stack':
         return profile / name
     if not re.fullmatch('[a-z][a-z0-9-]*', name):
@@ -22,7 +28,13 @@ def location(profile, name):
 
 def fingerprint(path):
     check_parts(path)
-    return digest(inspect(path)) if path.exists() else None
+    if not path.exists():
+        return None
+    if path.name == RULE:
+        if not path.is_file() or path.stat().st_nlink != 1 or path.stat().st_size > 65536:
+            raise ValueError('unsafe delivery rule')
+        return digest(hashes({Path('.'): path.read_bytes()}))
+    return digest(inspect(path))
 
 
 def transaction(state, key):
@@ -58,6 +70,9 @@ def candidate(args, profile, owned):
         else:
             continue  # MCP and all other host settings remain outside this transaction.
         groups.setdefault(name, {})[relative_path('/'.join(rest))] = data
+    if args.delivery or RULE in owned:
+        runtime = args.client.split('-')[0]
+        groups[RULE] = {Path('.'): startup(runtime, groups['agent-stack'][Path('decision-guard.md')], SPEC['release'])}
     change, preserve, matched = {}, [], []
     for name, files in groups.items():
         path = location(profile, name)
@@ -112,6 +127,11 @@ def execute(args, profile):
     state = profile / '.agent-stack-history'
     head = state / 'head'
     check_parts(head)
+    rules = profile / 'rules'
+    check_parts(rules)
+    if rules.exists() and (not rules.is_dir() or rules.stat().st_uid != os.getuid()
+                           or rules.stat().st_mode & 0o022):
+        raise ValueError('unsafe rules directory')
     check_parts(profile / 'skills')
     skills = profile / 'skills'
     if skills.exists() and (not skills.is_dir() or skills.stat().st_uid != os.getuid()
@@ -158,6 +178,8 @@ def execute(args, profile):
     record = {'client': args.client, 'previous': key, 'change': change, 'owned': owned}
     (folder / 'record.json').write_bytes(encoded(record))
     (profile / 'skills').mkdir(mode=0o700, exist_ok=True)
+    if RULE in change:
+        rules.mkdir(mode=0o700, exist_ok=True)
     pointer(state, folder.name)
     try:
         for name, pair in change.items():
@@ -186,6 +208,7 @@ def main():
             cmd.add_argument('--id', required=True)
         else:
             cmd.add_argument('--design', action='store_true')
+            cmd.add_argument('--delivery', action='store_true', help='activate the native Decision Guard rule')
             if action == 'apply':
                 cmd.add_argument('--expect', required=True)
     args = parser.parse_args()
